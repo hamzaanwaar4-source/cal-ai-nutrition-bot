@@ -1,0 +1,35 @@
+# Cal AI - Python Requirements
+
+# Core Framework
+Django==4.2.9
+djangorestframework==3.14.0
+
+# Telegram Bot (100% FREE alternative to Twilio)
+python-telegram-bot==22.5
+
+# OpenAI API
+openai==2.15.0
+
+# Image Processing
+Pillow==10.2.0
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# HTTP Requests
+requests==2.32.5
+
+# Twilio SDK (for signature validation)
+twilio==9.5.0
+
+# Async Support
+asgiref==3.8.1
+
+# HTTP Client (for OpenAI timeout control)
+httpx>=0.25.0
+
+# Database (optional - for PostgreSQL in production)
+# psycopg2-binary==2.9.9
+
+# Production Server
+gunicorn==21.2.0

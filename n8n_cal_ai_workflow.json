@@ -1,0 +1,217 @@
+{
+    "name": "Cal AI - Telegram Bot",
+    "nodes": [
+        {
+            "parameters": {
+                "updates": [
+                    "message"
+                ],
+                "additionalFields": {}
+            },
+            "id": "telegram-trigger",
+            "name": "Telegram Trigger",
+            "type": "n8n-nodes-base.telegramTrigger",
+            "typeVersion": 1,
+            "position": [
+                0,
+                0
+            ],
+            "credentials": {
+                "telegramApi": {
+                    "id": "telegram-cred-id",
+                    "name": "Telegram account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "boolean": [
+                        {
+                            "value1": "={{ $json.message.photo ? true : false }}",
+                            "value2": true
+                        }
+                    ]
+                }
+            },
+            "id": "check-if-photo",
+            "name": "Is Photo?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                220,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "modelId": "gpt-4o",
+                "messages": {
+                    "values": [
+                        {
+                            "role": "system",
+                            "content": "You are Cal AI, a professional Nutrition Coach. \nSpecialty: Expert in Pakistani, Indian, and Desi cuisine (Karahi, Biryani, Roti, etc).\n\nRules:\n1. Estimate calories/protein realistically.\n2. Add +20% buffer for oil/restaurant foods.\n3. Output a concise text summary formatting the response nicely.\n4. Do NOT output Markdown headers (###), use Bold/Emoji instead."
+                        },
+                        {
+                            "content": "={{ $json.message.text }}"
+                        }
+                    ]
+                }
+            },
+            "id": "openai-chat",
+            "name": "OpenAI - Chat",
+            "type": "n8n-nodes-base.openAi",
+            "typeVersion": 1,
+            "position": [
+                500,
+                100
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "openai-cred-id",
+                    "name": "OpenAI account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "resource": "chat",
+                "modelId": "gpt-4o",
+                "messages": {
+                    "values": [
+                        {
+                            "role": "system",
+                            "content": "You are Cal AI, a professional Nutrition Coach. \nSpecialty: Expert in Pakistani, Indian, and Desi cuisine.\n\nAnalyze this food image:\n1. Identify the food.\n2. Estimate Calories (give a range) and Protein.\n3. Provide a short 1-line health verdict."
+                        },
+                        {
+                            "role": "user",
+                            "content": "Analyze this meal."
+                        }
+                    ]
+                },
+                "jsonOutput": false
+            },
+            "id": "openai-vision",
+            "name": "OpenAI - Vision",
+            "type": "n8n-nodes-base.openAi",
+            "typeVersion": 1,
+            "position": [
+                500,
+                -140
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "openai-cred-id",
+                    "name": "OpenAI account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "chatId": "={{ $node[\"Telegram Trigger\"].json[\"message\"][\"chat\"][\"id\"] }}",
+                "text": "={{ $json[\"content\"] }}",
+                "additionalFields": {
+                    "parse_mode": "Markdown"
+                }
+            },
+            "id": "telegram-reply",
+            "name": "Telegram Reply",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1,
+            "position": [
+                800,
+                0
+            ],
+            "credentials": {
+                "telegramApi": {
+                    "id": "telegram-cred-id",
+                    "name": "Telegram account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "fileId": "={{ $('Telegram Trigger').item.json.message.photo.slice(-1)[0].file_id }}"
+            },
+            "id": "get-file",
+            "name": "Tele Get File",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1,
+            "position": [
+                380,
+                -280
+            ],
+            "operation": "getFile",
+            "credentials": {
+                "telegramApi": {
+                    "id": "telegram-cred-id",
+                    "name": "Telegram account"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Telegram Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Is Photo?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Is Photo?": {
+            "main": [
+                [
+                    {
+                        "node": "Tele Get File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "OpenAI - Chat",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "OpenAI - Chat": {
+            "main": [
+                [
+                    {
+                        "node": "Telegram Reply",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Tele Get File": {
+            "main": [
+                [
+                    {
+                        "node": "OpenAI - Vision",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "OpenAI - Vision": {
+            "main": [
+                [
+                    {
+                        "node": "Telegram Reply",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

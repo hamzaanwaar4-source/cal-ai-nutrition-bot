@@ -22,11 +22,18 @@ pip3 install -r requirements.txt
 
 ### 2. Configure Environment
 
-Create `.env` file with:
+Copy `.env.example` to `.env` and fill in your credentials:
+```bash
+cp .env.example .env
 ```
+
+Required variables:
+```ini
 TELEGRAM_BOT_TOKEN=your_bot_token
 OPENAI_API_KEY=your_openai_key
 ```
+
+See `.env.example` for optional Django, proxy, and Twilio/WhatsApp settings.
 
 ### 3. Setup Database
 
